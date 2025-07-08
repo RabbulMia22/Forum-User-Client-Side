@@ -2,8 +2,22 @@
 import React from 'react';
 import { FaBell, FaBars } from 'react-icons/fa';
 import { NavLink } from 'react-router-dom';
+import Logo from '../logo/Logo';
+import useAuth from '../../hook/useAuth';
 
 function Navbar() {
+  const {user, logout} = useAuth();
+
+  const handleLogout = () => {
+    logout()
+      .then(() => {
+        console.log("User logged out successfully");
+      })
+      .catch((error) => {
+        console.error("Error logging out:", error);
+      });
+  };
+
   return (
     <div className="drawer z-50">
       <input id="navbar-drawer" type="checkbox" className="drawer-toggle" />
@@ -19,10 +33,7 @@ function Navbar() {
                   <FaBars className="text-lg" />
                 </label>
                 <div className="flex items-center gap-2 text-xl font-bold">
-                  <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm">
-                    FX
-                  </div>
-                  ForumX
+                  <Logo />
                 </div>
               </div>
             </div>
@@ -32,6 +43,13 @@ function Navbar() {
               <ul className="menu menu-horizontal px-1 font-medium text-base">
                 <li><NavLink to="/" className="btn btn-ghost">Home</NavLink></li>
                 <li><NavLink to="/membership" className="btn btn-ghost">Membership</NavLink></li>
+                <li>
+                  {
+                    user ? <button onClick={handleLogout} className="btn btn-ghost">Sign out</button> : <NavLink to="/login" className="btn btn-ghost">Sigin</NavLink>
+                  }
+                </li>
+                <li><NavLink to="/register" className="btn btn-ghost">Register</NavLink></li>
+                <li><NavLink to="/dashboard" className="btn btn-ghost">Dashboard</NavLink></li>
               </ul>
             </div>
 
@@ -58,6 +76,9 @@ function Navbar() {
           <h2 className="text-lg font-bold mb-2">Menu</h2>
           <li><NavLink to="/" className="btn btn-ghost justify-start">Home</NavLink></li>
           <li><NavLink to="/membership" className="btn btn-ghost justify-start">Membership</NavLink></li>
+          <li><NavLink to="/login" className="btn btn-ghost">Sigin</NavLink></li>
+          <li><NavLink to="/register" className="btn btn-ghost">Register</NavLink></li>
+          <li><NavLink to="/dashboard" className="btn btn-ghost">Dashboard</NavLink></li>
         </ul>
       </div>
     </div>
