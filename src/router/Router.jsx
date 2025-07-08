@@ -6,6 +6,9 @@ import DashboardLayout from "../Layout/DashboardLayout";
 import AuthLayout from "../Layout/AuthLayout";
 import Login from "../pages/Authentication/Login";
 import Register from "../pages/Authentication/Register";
+import MyProfile from "../pages/Dashboard/Userdashboard/MyProfile";
+import AddPost from "../pages/Dashboard/Userdashboard/AddPost";
+import MyPosts from "../pages/Dashboard/Userdashboard/MyPosts";
 
 
 const router = createBrowserRouter([
@@ -41,6 +44,20 @@ const router = createBrowserRouter([
     {
         path: "dashboard",
         element:<DashboardLayout />,
+        children: [
+            {
+                path: "myprofile",
+                element:<MyProfile />
+            },
+            {
+                path: "addpost",
+                element: <AddPost />
+            },
+            {
+                path: "myposts",
+                element:<MyPosts />
+            }
+        ]
     }
 ]);
 export default router;

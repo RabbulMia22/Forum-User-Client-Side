@@ -1,98 +1,116 @@
 import React from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-
+import { CgProfile } from "react-icons/cg";
 import {
   FaHome,
   FaBox,
   FaCreditCard,
   FaMapMarkedAlt,
   FaUserEdit,
-  FaMotorcycle,
-  FaUserClock,
-  FaCheckCircle,
-  FaWallet 
-
+  FaPlus,
+  FaRegNewspaper,
 } from 'react-icons/fa';
-
+import { FiLogOut } from 'react-icons/fi';
+import { RiMenu2Line, RiCloseLine } from 'react-icons/ri';
 
 function DashboardLayout() {
   const linkClasses = ({ isActive }) =>
     isActive
-      ? 'flex items-center gap-3 p-3 text-white bg-blue-600 font-semibold rounded-lg transition-all duration-200 shadow-md'
-      : 'flex items-center gap-3 p-3 text-gray-300 hover:text-white hover:bg-gray-700 rounded-lg transition-all duration-200';
-
-  
- 
-
+      ? 'flex items-center gap-4 p-4 text-white bg-gradient-to-r from-purple-600 to-blue-600 font-medium rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl'
+      : 'flex items-center gap-4 p-4 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl transition-all duration-300';
 
   return (
-    <div className="drawer lg:drawer-open">
+    <div className="drawer lg:drawer-open bg-gray-900">
       <input id="my-drawer-2" type="checkbox" className="drawer-toggle" />
-      <div className="drawer-content flex flex-col">
-        {/* Navbar */}
-        <div className="navbar bg-base-300 w-full lg:hidden">
+      
+      {/* Page content */}
+      <div className="drawer-content flex flex-col min-h-screen">
+        {/* Mobile Navbar - Dark Theme */}
+        <div className="navbar bg-gray-800 text-white lg:hidden sticky top-0 z-50 shadow-lg border-b border-gray-700">
           <div className="flex-none">
-            <label htmlFor="my-drawer-2" aria-label="open sidebar" className="btn btn-square btn-ghost">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                className="inline-block h-6 w-6 stroke-current"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h16M4 18h16"
-                ></path>
-              </svg>
+            <label htmlFor="my-drawer-2" className="btn btn-ghost btn-circle swap swap-rotate">
+              <input type="checkbox" />
+              <RiMenu2Line className="swap-off fill-current w-6 h-6" />
+              <RiCloseLine className="swap-on fill-current w-6 h-6" />
             </label>
           </div>
-          <div className="mx-2 flex-1 px-2">Navbar Title</div>
+          <div className="flex-1 px-2 mx-2">
+            <span className="text-xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">Dashboard</span>
+          </div>
+          <div className="flex-none">
+            <button className="btn btn-ghost btn-circle">
+              <div className="avatar online">
+                <div className="w-8 rounded-full ring ring-purple-500 ring-offset-base-100 ring-offset-2">
+                  <img src="https://placeimg.com/192/192/people" alt="profile" />
+                </div>
+              </div>
+            </button>
+          </div>
         </div>
 
-        {/* Page content */}
-        <Outlet />
+        {/* Main Content - Dark Background */}
+        <main className="flex-1 p-4 md:p-6 bg-gray-900 text-gray-100">
+          <Outlet />
+        </main>
       </div>
 
+      {/* Sidebar - Dark Theme */}
       <div className="drawer-side">
         <label htmlFor="my-drawer-2" aria-label="close sidebar" className="drawer-overlay"></label>
-        <ul className="menu bg-base-200 text-base-content min-h-full w-80 p-4">
-          
-          <li>
-            <NavLink to="/" className={linkClasses}>
-              <FaHome className="text-xl" />
-              Home
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/dashboard/myParcels" className={linkClasses}>
-              <FaBox className="text-xl" />
-              My Parcels
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/dashboard/paymentHistory" className={linkClasses}>
-              <FaCreditCard className="text-xl" />
-              Payment History
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/dashboard/track" className={linkClasses}>
-              <FaMapMarkedAlt className="text-xl" />
-              Track A Package
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/dashboard/profile" className={linkClasses}>
-              <FaUserEdit className="text-xl" />
-              Update Profile
-            </NavLink>
-          </li>
+        <div className="menu bg-gray-900 text-gray-300 w-80 min-h-full flex flex-col border-r border-gray-700">
+          {/* Sidebar Header */}
+          <div className="p-6 pb-2 md:mt-0 mt-12 flex flex-col items-center border-b border-gray-700">
+            <div className="avatar mb-4">
+              <div className="w-24 rounded-full ring ring-purple-500 ring-offset-base-100 ring-offset-2">
+                <img src="https://placeimg.com/192/192/people" alt="user avatar" />
+              </div>
+            </div>
+            <h3 className="text-xl font-bold text-white">John Doe</h3>
+            <p className="text-sm text-purple-400">Admin User</p>
+          </div>
 
-          {/* Show rider links only if the user is a rider */}
-          
-        </ul>
+          {/* Navigation Links */}
+          <ul className="flex-1 px-4 py-6 space-y-2">
+            <li>
+              <NavLink to="/" className={linkClasses}>
+                <FaHome className="text-xl text-purple-400" />
+                <span className="text-lg">Home</span>
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/dashboard/myprofile" className={linkClasses}>
+                <FaUserEdit className="text-xl text-purple-400" />
+                <span className="text-lg">My Profile</span>
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/dashboard/addpost" className={linkClasses}>
+                <FaPlus className="text-xl text-purple-400" />
+                <span className="text-lg">Add Post</span>
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/dashboard/myposts" className={linkClasses}>
+                <FaRegNewspaper className="text-xl text-purple-400" />
+                <span className="text-lg">My Posts</span>
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/dashboard/products" className={linkClasses}>
+                <FaBox className="text-xl text-purple-400" />
+                <span className="text-lg">Products</span>
+              </NavLink>
+            </li>
+          </ul>
+
+          {/* Sidebar Footer */}
+          {/* <div className="p-4 border-t border-gray-700">
+            <button className="flex items-center gap-4 p-4 text-gray-400 hover:text-white hover:bg-gray-700 rounded-xl transition-all duration-300 w-full">
+              <FiLogOut className="text-xl" />
+              <span className="text-lg">Logout</span>
+            </button>
+          </div> */}
+        </div>
       </div>
     </div>
   );
