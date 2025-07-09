@@ -57,7 +57,7 @@ function AddPost() {
       const res = await axiosSecure.post('/users/posts', postData);
       console.log('Post submitted:', res.data);
 
-      reset();
+      // reset();
       setSelectedImage(null);
     } catch (error) {
       console.error('Error submitting post:', error);
