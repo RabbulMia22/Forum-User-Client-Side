@@ -1,9 +1,13 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import useAuth from "../../hook/useAuth";
+import { useNavigate, Link } from "react-router-dom";
+import Swal from "sweetalert2";
+import SocialLoging from "../../components/SocialLoging/SocialLoging";
 
 function Login() {
-  const { googleLogin, loginUser } = useAuth();
+  const { loginUser } = useAuth();
+  const navigate = useNavigate();
 
   const {
     register,
@@ -11,24 +15,24 @@ function Login() {
     formState: { errors },
   } = useForm();
 
-  const handleGoogleLogin = () => {
-    googleLogin()
-      .then((result) => {
-        console.log("Google login successful:", result.user);
-      })
-      .catch((error) => {
-        console.error("Error during Google login:", error);
-      });
-  };
-
   const onSubmit = (data) => {
     const { email, password } = data;
     loginUser(email, password)
       .then((res) => {
-        console.log("Login successful", res.user);
+        Swal.fire({
+          icon: "success",
+          title: "Login successful!",
+          timer: 1500,
+          showConfirmButton: false,
+        });
+        navigate("/"); // 🔁 Redirect after login (change if needed)
       })
       .catch((err) => {
-        console.error("Login error:", err);
+        Swal.fire({
+          icon: "error",
+          title: "Login failed",
+          text: err.message,
+        });
       });
   };
 
@@ -80,9 +84,9 @@ function Login() {
 
         <div className="text-center text-sm text-gray-400">
           Don't have an account?{" "}
-          <a href="/register" className="text-blue-400 hover:underline">
+          <Link to="/register" className="text-blue-400 hover:underline">
             Register
-          </a>
+          </Link>
         </div>
 
         <div className="flex items-center justify-center space-x-2">
@@ -91,17 +95,7 @@ function Login() {
           <span className="h-px w-full bg-gray-600"></span>
         </div>
 
-        <button
-          onClick={handleGoogleLogin}
-          className="w-full flex items-center justify-center gap-3 border border-gray-600 hover:border-blue-400 transition-colors text-sm text-gray-300 py-2 rounded-md"
-        >
-          <img
-            src="https://www.svgrepo.com/show/475656/google-color.svg"
-            alt="Google"
-            className="w-5 h-5"
-          />
-          Continue with Google
-        </button>
+        <SocialLoging />
       </div>
     </div>
   );

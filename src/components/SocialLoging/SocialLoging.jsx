@@ -1,0 +1,44 @@
+import React from 'react';
+import { FcGoogle } from 'react-icons/fc';
+
+import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import useAxiosSecure from '../../hook/useAxiosSecure';
+import useAuth from '../../hook/useAuth';
+
+const SocialLogin = () => {
+  const { googleLogin } = useAuth();
+  const navigate = useNavigate();
+  const axiosSecure = useAxiosSecure();
+
+  const handleGoogleLogin = async () => {
+    try {
+      const result = await googleLogin();
+      const user = result.user;
+
+      // Save to DB (if not exists)
+      await axiosSecure.post('/users/profile', {
+        displayName: user.displayName,
+        email: user.email,
+        badge: 'Bronze Badge',
+        membership: false,
+      });
+
+      Swal.fire('Success', 'Logged in with Google!', 'success');
+      navigate('/');
+    } catch (error) {
+      Swal.fire('Error', error.message, 'error');
+    }
+  };
+
+  return (
+    <div className="mt-6 text-center">
+      <button onClick={handleGoogleLogin} className="btn btn-outline w-full">
+        <FcGoogle className="text-2xl mr-2" />
+        Continue with Google
+      </button>
+    </div>
+  );
+};
+
+export default SocialLogin;

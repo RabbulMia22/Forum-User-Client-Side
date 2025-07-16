@@ -1,40 +1,60 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import { FaGoogle } from "react-icons/fa";
-import { Link } from "react-router-dom";
-import  useAuth  from "../../hook/useAuth"; 
+import { Link, useNavigate } from "react-router-dom";
+import useAuth from "../../hook/useAuth";
+import useAxiosSecure from "../../hook/useAxiosSecure";
+import SocialLoging from "../../components/SocialLoging/SocialLoging";
+import Swal from "sweetalert2";
 
 function Register() {
-  const { register, handleSubmit, reset } = useForm();
+  const { register: registerUser, handleSubmit, reset } = useForm();
   const [preview, setPreview] = useState(null);
-  const {loginWithEmailAndPassword, updateProfilePicture} = useAuth();
+  const [imageFile, setImageFile] = useState(null);
+  const { createUser, updateUserProfile } = useAuth();
+  const axiosSecure = useAxiosSecure();
+  const navigate = useNavigate();
 
-  const onSubmit = (data) => {
-    console.log(data);
-    const { name, email, password, image } = data;
-    loginWithEmailAndPassword(email, password, name)
-    .then((userCredential) => {
-      const user = userCredential.user
-      console.log("User created:", user);
-      const userProfile = {
-        displayName: name || user.displayName,
-        photoURL: preview || user.photoURL,
+  const onSubmit = async (data) => {
+    const { name, email, password } = data;
+
+    try {
+      const result = await createUser(email, password);
+      const user = result.user;
+
+      // Update Firebase profile
+      const photoURL = preview || "";
+      await updateUserProfile(name, photoURL);
+
+      // Upload user to DB
+      const userData = {
+        displayName: name,
+        email,
+        badge: "Bronze Badge",
+        membership: false,
       };
-      updateProfilePicture(userProfile)
-        .then(() => {
-          console.log("Profile updated:", userProfile);
-        })
-        .catch((error) => {
-          console.error("Error updating profile:", error);
-        });
-    })
-    reset();
-    setPreview(null);
+
+      await axiosSecure.post("/users/profile", userData);
+
+      Swal.fire("Success", "Account created successfully!", "success");
+      reset();
+      setPreview(null);
+      navigate("/"); // Or go to /dashboard or /add-post
+    } catch (error) {
+      console.error(error);
+      Swal.fire("Error", error.message, "error");
+    }
   };
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
-    
+    if (!file) return;
+
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPreview(reader.result);
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -43,64 +63,50 @@ function Register() {
         <h2 className="text-3xl font-bold text-center text-blue-400">Create an Account</h2>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {/* Name */}
           <div>
-            <label htmlFor="name" className="block text-sm text-gray-300">
-              Name
-            </label>
+            <label htmlFor="name" className="block text-sm text-gray-300">Name</label>
             <input
               type="text"
               id="name"
-              {...register("name")}
-              className="w-full mt-1 px-4 py-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              {...registerUser("name", { required: true })}
+              className="input input-bordered w-full bg-gray-700"
               placeholder="John Doe"
-              required
             />
           </div>
 
+          {/* Email */}
           <div>
-            <label htmlFor="email" className="block text-sm text-gray-300">
-              Email
-            </label>
+            <label htmlFor="email" className="block text-sm text-gray-300">Email</label>
             <input
               type="email"
               id="email"
-              {...register("email")}
-              className="w-full mt-1 px-4 py-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              {...registerUser("email", { required: true })}
+              className="input input-bordered w-full bg-gray-700"
               placeholder="you@example.com"
-              required
             />
           </div>
 
+          {/* Password */}
           <div>
-            <label htmlFor="password" className="block text-sm text-gray-300">
-              Password
-            </label>
+            <label htmlFor="password" className="block text-sm text-gray-300">Password</label>
             <input
               type="password"
               id="password"
-              {...register("password")}
-              className="w-full mt-1 px-4 py-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              {...registerUser("password", { required: true })}
+              className="input input-bordered w-full bg-gray-700"
               placeholder="••••••••"
-              required
             />
           </div>
 
+          {/* Image */}
           <div>
-            <label htmlFor="image" className="block text-sm text-gray-300 mb-1">
-              Upload Profile Image
-            </label>
+            <label htmlFor="image" className="block text-sm text-gray-300 mb-1">Upload Profile Image</label>
             <input
               type="file"
-              id="image"
               accept="image/*"
-              {...register("image")}
               onChange={handleImageChange}
-              className="block w-full text-sm text-gray-400
-                         file:mr-4 file:py-2 file:px-4
-                         file:rounded-md file:border-0
-                         file:text-sm file:font-semibold
-                         file:bg-blue-600 file:text-white
-                         hover:file:bg-blue-700"
+              className="file-input file-input-bordered w-full bg-gray-700"
             />
             {preview && (
               <img
@@ -126,6 +132,7 @@ function Register() {
           </Link>
         </p>
 
+        <SocialLoging />
       </div>
     </div>
   );
