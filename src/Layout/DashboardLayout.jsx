@@ -12,12 +12,15 @@ import {
 } from 'react-icons/fa';
 import { FiLogOut } from 'react-icons/fi';
 import { RiMenu2Line, RiCloseLine } from 'react-icons/ri';
+import useRole from '../hook/useRole';
 
 function DashboardLayout() {
   const linkClasses = ({ isActive }) =>
     isActive
       ? 'flex items-center gap-4 p-4 text-white bg-gradient-to-r from-purple-600 to-blue-600 font-medium rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl'
       : 'flex items-center gap-4 p-4 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl transition-all duration-300';
+
+  const {role, roleLoading} = useRole();
 
   return (
     <div className="drawer lg:drawer-open bg-gray-900">
@@ -95,12 +98,24 @@ function DashboardLayout() {
                 <span className="text-lg">My Posts</span>
               </NavLink>
             </li>
-            <li>
-              <NavLink to="/dashboard/makeadmin" className={linkClasses}>
-                <FaBox className="text-xl text-purple-400" />
-                <span className="text-lg">Make Admin</span>
-              </NavLink>
-            </li>
+           {
+            !roleLoading && role === 'admin' && (
+              <>
+                <li>
+                  <NavLink to="/dashboard/allusers" className={linkClasses}>
+                    <CgProfile className="text-xl text-purple-400" />
+                    <span className="text-lg">All Users</span>
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/dashboard/makeadmin" className={linkClasses}>
+                    <FaUserEdit className="text-xl text-purple-400" />
+                    <span className="text-lg">Make Admin</span>
+                  </NavLink>
+                </li>
+              </>
+            )
+           }
           </ul>
 
           {/* Sidebar Footer */}

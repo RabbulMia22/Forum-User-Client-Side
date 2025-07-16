@@ -10,7 +10,7 @@ function Register() {
   const { register: registerUser, handleSubmit, reset } = useForm();
   const [preview, setPreview] = useState(null);
   const [imageFile, setImageFile] = useState(null);
-  const { createUser, updateUserProfile } = useAuth();
+  const { loginWithEmailAndPassword, updateProfilePicture } = useAuth();
   const axiosSecure = useAxiosSecure();
   const navigate = useNavigate();
 
@@ -18,14 +18,28 @@ function Register() {
     const { name, email, password } = data;
 
     try {
-      const result = await createUser(email, password);
-      const user = result.user;
+      // 1. Create Firebase user
+      await loginWithEmailAndPassword(email, password, name);
 
-      // Update Firebase profile
-      const photoURL = preview || "";
-      await updateUserProfile(name, photoURL);
+      // 2. Upload image if available
+      let photoURL = "";
+      if (imageFile) {
+        const formData = new FormData();
+        formData.append("image", imageFile);
 
-      // Upload user to DB
+        const res = await axiosSecure.post("/upload-image", formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
+
+        photoURL = res.data.imageUrl;
+      }
+
+      // 3. Update Firebase profile
+      await updateProfilePicture(name, photoURL);
+
+      // 4. Store user profile in DB
       const userData = {
         displayName: name,
         email,
@@ -38,10 +52,11 @@ function Register() {
       Swal.fire("Success", "Account created successfully!", "success");
       reset();
       setPreview(null);
-      navigate("/"); // Or go to /dashboard or /add-post
+      setImageFile(null);
+      navigate("/");
     } catch (error) {
-      console.error(error);
-      Swal.fire("Error", error.message, "error");
+      console.error("Register error:", error);
+      Swal.fire("Error", error.message || "Registration failed", "error");
     }
   };
 
@@ -50,6 +65,7 @@ function Register() {
     if (!file) return;
 
     setImageFile(file);
+
     const reader = new FileReader();
     reader.onloadend = () => {
       setPreview(reader.result);
@@ -60,12 +76,16 @@ function Register() {
   return (
     <div className="min-h-screen bg-gray-900 flex items-center justify-center px-4">
       <div className="w-full max-w-md bg-gray-800 text-white p-8 rounded-2xl shadow-lg space-y-6">
-        <h2 className="text-3xl font-bold text-center text-blue-400">Create an Account</h2>
+        <h2 className="text-3xl font-bold text-center text-blue-400">
+          Create an Account
+        </h2>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* Name */}
           <div>
-            <label htmlFor="name" className="block text-sm text-gray-300">Name</label>
+            <label htmlFor="name" className="block text-sm text-gray-300">
+              Name
+            </label>
             <input
               type="text"
               id="name"
@@ -77,7 +97,9 @@ function Register() {
 
           {/* Email */}
           <div>
-            <label htmlFor="email" className="block text-sm text-gray-300">Email</label>
+            <label htmlFor="email" className="block text-sm text-gray-300">
+              Email
+            </label>
             <input
               type="email"
               id="email"
@@ -89,7 +111,9 @@ function Register() {
 
           {/* Password */}
           <div>
-            <label htmlFor="password" className="block text-sm text-gray-300">Password</label>
+            <label htmlFor="password" className="block text-sm text-gray-300">
+              Password
+            </label>
             <input
               type="password"
               id="password"
@@ -99,9 +123,11 @@ function Register() {
             />
           </div>
 
-          {/* Image */}
+          {/* Image Upload */}
           <div>
-            <label htmlFor="image" className="block text-sm text-gray-300 mb-1">Upload Profile Image</label>
+            <label htmlFor="image" className="block text-sm text-gray-300 mb-1">
+              Upload Profile Image
+            </label>
             <input
               type="file"
               accept="image/*"

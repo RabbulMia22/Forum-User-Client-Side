@@ -1,11 +1,12 @@
 import React from 'react'
-import useAuth from '../hooks/useAuth';
 import { Navigate, useLocation } from 'react-router-dom';
-import useUserRole from '../hooks/useUserRole';
+
+import useAuth from '../hook/useAuth';
+import useRole from '../hook/useRole';
 
 function AdminRoute({ children }) {
     const { user, loading } = useAuth();
-    const { role, roleLoading } = useUserRole();
+    const { role, roleLoading } = useRole();
     const location = useLocation();
    
   if (loading || roleLoading) {

@@ -26,23 +26,23 @@ function AddPost() {
 
   // Fetch user profile from backend
   const { data: userProfile, isLoading: profileLoading, isError: profileError } = useQuery({
-  queryKey: ['userProfile', user?.email],
-  queryFn: async () => {
-    if (!user?.email) return null;
+    queryKey: ['userProfile', user?.email],
+    queryFn: async () => {
+      if (!user?.email) return null;
 
-    try {
-      const res = await axiosSecure.get(`/users/profile?email=${user?.email}`);
-      return res.data;
-    } catch (error) {
-      if (error.response && error.response.status === 404) {
-        // No profile found, return null instead of throwing
-        return null;
+      try {
+        const res = await axiosSecure.get(`/users/profile?email=${user?.email}`);
+        return res.data;
+      } catch (error) {
+        if (error.response && error.response.status === 404) {
+          // No profile found, return null instead of throwing
+          return null;
+        }
+        throw error; // let other errors bubble up
       }
-      throw error; // let other errors bubble up
-    }
-  },
-  enabled: !!user?.email,
-});
+    },
+    enabled: !!user?.email,
+  });
 
   // Fetch user's post count and badge (fallback to profile badge)
   const { data: userPostStatus = {}, isLoading: statusLoading, isError: statusError } = useQuery({
@@ -74,7 +74,7 @@ function AddPost() {
     );
 
   // Use badge from post status query, or fallback to userProfile badge, or default to Bronze
- const badge = userProfile?.badge || userPostStatus.badge || 'Bronze Badge';
+  const badge = userProfile?.badge || userPostStatus.badge || 'Bronze Badge';
   const count = Number(userPostStatus.count) || 0;
 
   // Determine if user can post
@@ -121,13 +121,15 @@ function AddPost() {
         downVote: 0,
         createdAt: new Date(),
       };
-    const profileData = {
-  email: user.email,
-  displayName: user.displayName,
-  badge: userProfile?.badge || "Bronze Badge",
-  membership: userProfile?.membership || 'Not a Member',
-};
-await axiosSecure.post('/users/profile', profileData);
+      const profileData = {
+        email: user.email,
+        displayName: user.displayName,
+        badge: userProfile?.badge || "Bronze Badge",
+        membership: userProfile?.membership || false,
+        role: userProfile?.role || 'user',
+         createdAt: new Date(),
+      };
+      await axiosSecure.post('/users/profile', profileData);
       // Submit post
       const res = await axiosSecure.post('/users/posts', postData);
 

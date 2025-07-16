@@ -98,7 +98,7 @@ const MakeAdmin = () => {
                         <tbody>
                             {users.map((u) => (
                                 <tr key={u._id}>
-                                    <td>{u.authorEmail}</td>
+                                    <td>{u?.email}</td>
                                     <td>
                                         {u.createdAt ? new Date(u.createdAt).toLocaleDateString() :"N/A"}
                                     </td>

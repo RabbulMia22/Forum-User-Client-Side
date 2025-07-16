@@ -11,6 +11,7 @@ import MyPosts from "../pages/Dashboard/Userdashboard/MyPosts";
 import PostDetails from "../pages/PostDetails/PostDetails";
 import MembershipPage from "../pages/Payments/MembershipPage";
 import MakeAdmin from "../pages/MakeAdmin/MakeAdmin";
+import AdminRoute from "../privateRoutes/AdminRoute";
 
 
 
@@ -66,7 +67,9 @@ const router = createBrowserRouter([
             },
             {
                 path: "makeadmin",
-                element: <MakeAdmin />
+                element: <AdminRoute>
+                    <MakeAdmin />
+                </AdminRoute>
             }
         ]
     }
