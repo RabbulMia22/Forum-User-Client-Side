@@ -3,9 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { CgProfile } from "react-icons/cg";
 import {
   FaHome,
-  FaBox,
-  FaCreditCard,
-  FaMapMarkedAlt,
+  FaUserShield, FaUsersCog, FaExclamationTriangle, FaBullhorn,
   FaUserEdit,
   FaPlus,
   FaRegNewspaper,
@@ -13,6 +11,7 @@ import {
 import { FiLogOut } from 'react-icons/fi';
 import { RiMenu2Line, RiCloseLine } from 'react-icons/ri';
 import useRole from '../hook/useRole';
+import AdminHome from '../pages/Dashboard/AdminHome';
 
 function DashboardLayout() {
   const linkClasses = ({ isActive }) =>
@@ -20,12 +19,12 @@ function DashboardLayout() {
       ? 'flex items-center gap-4 p-4 text-white bg-gradient-to-r from-purple-600 to-blue-600 font-medium rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl'
       : 'flex items-center gap-4 p-4 text-gray-400 hover:text-white hover:bg-gray-800 rounded-xl transition-all duration-300';
 
-  const {role, roleLoading} = useRole();
+  const { role, roleLoading } = useRole();
 
   return (
     <div className="drawer lg:drawer-open bg-gray-900">
       <input id="my-drawer-2" type="checkbox" className="drawer-toggle" />
-      
+
       {/* Page content */}
       <div className="drawer-content flex flex-col min-h-screen">
         {/* Mobile Navbar - Dark Theme */}
@@ -80,42 +79,70 @@ function DashboardLayout() {
                 <span className="text-lg">Home</span>
               </NavLink>
             </li>
-            <li>
-              <NavLink to="/dashboard/myprofile" className={linkClasses}>
-                <FaUserEdit className="text-xl text-purple-400" />
-                <span className="text-lg">My Profile</span>
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/dashboard/addpost" className={linkClasses}>
-                <FaPlus className="text-xl text-purple-400" />
-                <span className="text-lg">Add Post</span>
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/dashboard/myposts" className={linkClasses}>
-                <FaRegNewspaper className="text-xl text-purple-400" />
-                <span className="text-lg">My Posts</span>
-              </NavLink>
-            </li>
-           {
-            !roleLoading && role === 'admin' && (
+            {
+              !roleLoading && role === 'user' &&
               <>
                 <li>
-                  <NavLink to="/dashboard/allusers" className={linkClasses}>
-                    <CgProfile className="text-xl text-purple-400" />
-                    <span className="text-lg">All Users</span>
+                  <NavLink to="/dashboard/myprofile" className={linkClasses}>
+                    <FaUserEdit className="text-xl text-purple-400" />
+                    <span className="text-lg">My Profile</span>
                   </NavLink>
                 </li>
                 <li>
-                  <NavLink to="/dashboard/makeadmin" className={linkClasses}>
-                    <FaUserEdit className="text-xl text-purple-400" />
-                    <span className="text-lg">Make Admin</span>
+                  <NavLink to="/dashboard/addpost" className={linkClasses}>
+                    <FaPlus className="text-xl text-purple-400" />
+                    <span className="text-lg">Add Post</span>
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/dashboard/myposts" className={linkClasses}>
+                    <FaRegNewspaper className="text-xl text-purple-400" />
+                    <span className="text-lg">My Posts</span>
                   </NavLink>
                 </li>
               </>
-            )
-           }
+            }
+            {
+              !roleLoading && role === 'admin' && (
+                <>
+                  <li>
+                    <NavLink to="/dashboard/allusers" className={linkClasses}>
+                      <CgProfile className="text-xl text-purple-400" />
+                      <span className="text-lg">Admin Profile</span>
+                    </NavLink>
+                  </li>
+
+                  <li>
+                    <NavLink to="/dashboard/makeadmin" className={linkClasses}>
+                      <FaUserShield className="text-xl text-purple-400" />
+                      <span className="text-lg">Make Admin</span>
+                    </NavLink>
+                  </li>
+
+                  <li>
+                    <NavLink to="/dashboard/manage-users" className={linkClasses}>
+                      <FaUsersCog className="text-xl text-purple-400" />
+                      <span className="text-lg">Manage Users</span>
+                    </NavLink>
+                  </li>
+
+                  <li>
+                    <NavLink to="/dashboard/reported-comments" className={linkClasses}>
+                      <FaExclamationTriangle className="text-xl text-purple-400" />
+                      <span className="text-lg">Reported Comments</span>
+                    </NavLink>
+                  </li>
+
+                  <li>
+                    <NavLink to="/dashboard/announcement" className={linkClasses}>
+                      <FaBullhorn className="text-xl text-purple-400" />
+                      <span className="text-lg">Make Announcement</span>
+                    </NavLink>
+                  </li>
+
+                </>
+              )
+            }
           </ul>
 
           {/* Sidebar Footer */}

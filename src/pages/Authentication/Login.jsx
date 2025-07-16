@@ -1,13 +1,16 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import useAuth from "../../hook/useAuth";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
 import SocialLoging from "../../components/SocialLoging/SocialLoging";
 
 function Login() {
   const { loginUser } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const from = location.state?.from?.pathname || '/';
 
   const {
     register,
@@ -25,7 +28,7 @@ function Login() {
           timer: 1500,
           showConfirmButton: false,
         });
-        navigate("/"); // 🔁 Redirect after login (change if needed)
+        navigate(from, { replace: true }); // 🔁 Redirect after login (change if needed)
       })
       .catch((err) => {
         Swal.fire({

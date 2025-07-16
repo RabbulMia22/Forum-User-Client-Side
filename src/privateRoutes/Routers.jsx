@@ -1,10 +1,11 @@
 import React from 'react'
-import { useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import useAuth from '../hook/useAuth';
 
 function Routers({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
+  
    
   if (loading) {
     return (

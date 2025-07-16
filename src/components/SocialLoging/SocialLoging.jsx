@@ -1,7 +1,7 @@
 import React from 'react';
 import { FcGoogle } from 'react-icons/fc';
 
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import useAxiosSecure from '../../hook/useAxiosSecure';
 import useAuth from '../../hook/useAuth';
@@ -10,6 +10,9 @@ const SocialLogin = () => {
   const { googleLogin } = useAuth();
   const navigate = useNavigate();
   const axiosSecure = useAxiosSecure();
+  const location = useLocation();
+
+  const from = location.state?.from?.pathname || '/';
 
   const handleGoogleLogin = async () => {
     try {
@@ -25,7 +28,7 @@ const SocialLogin = () => {
       });
 
       Swal.fire('Success', 'Logged in with Google!', 'success');
-      navigate('/');
+      navigate(from, { replace: true });
     } catch (error) {
       Swal.fire('Error', error.message, 'error');
     }

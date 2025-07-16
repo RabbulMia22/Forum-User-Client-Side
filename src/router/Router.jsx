@@ -12,6 +12,10 @@ import PostDetails from "../pages/PostDetails/PostDetails";
 import MembershipPage from "../pages/Payments/MembershipPage";
 import MakeAdmin from "../pages/MakeAdmin/MakeAdmin";
 import AdminRoute from "../privateRoutes/AdminRoute";
+import UserRoute from "../privateRoutes/UserRoute";
+import AdminHome from "../pages/Dashboard/AdminHome";
+import Routers from "../privateRoutes/Routers";
+import DashboardHome from "../components/DashboardHome/DashboardHome";
 
 
 
@@ -30,7 +34,9 @@ const router = createBrowserRouter([
             },
             {
                 path: "membership",
-                element: <MembershipPage />
+                element: <Routers>
+                    <MembershipPage />
+                </Routers>
             }
         ]
     },
@@ -54,16 +60,26 @@ const router = createBrowserRouter([
         element: <DashboardLayout />,
         children: [
             {
+                index: true,   // This means '/dashboard' path (default dashboard page)
+                element: <DashboardHome />
+            },
+            {
                 path: "myprofile",
-                element: <MyProfile />
+                element: <UserRoute>
+                    <MyProfile />
+                </UserRoute>
             },
             {
                 path: "addpost",
-                element: <AddPost />
+                element: <UserRoute>
+                    <AddPost />
+                </UserRoute>
             },
             {
                 path: "myposts",
-                element: <MyPosts />
+                element: <UserRoute>
+                    <MyPosts />
+                </UserRoute>
             },
             {
                 path: "makeadmin",
