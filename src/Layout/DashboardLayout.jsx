@@ -96,9 +96,9 @@ function DashboardLayout() {
               </NavLink>
             </li>
             <li>
-              <NavLink to="/dashboard/products" className={linkClasses}>
+              <NavLink to="/dashboard/makeadmin" className={linkClasses}>
                 <FaBox className="text-xl text-purple-400" />
-                <span className="text-lg">Products</span>
+                <span className="text-lg">Make Admin</span>
               </NavLink>
             </li>
           </ul>

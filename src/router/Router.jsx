@@ -10,6 +10,7 @@ import AddPost from "../pages/Dashboard/Userdashboard/AddPost";
 import MyPosts from "../pages/Dashboard/Userdashboard/MyPosts";
 import PostDetails from "../pages/PostDetails/PostDetails";
 import MembershipPage from "../pages/Payments/MembershipPage";
+import MakeAdmin from "../pages/MakeAdmin/MakeAdmin";
 
 
 
@@ -19,8 +20,8 @@ const router = createBrowserRouter([
         element: <HomeLayout />,
         children: [
             {
-               path: "/", 
-               element: <Home />
+                path: "/",
+                element: <Home />
             },
             {
                 path: "post/:id",
@@ -49,11 +50,11 @@ const router = createBrowserRouter([
     },
     {
         path: "dashboard",
-        element:<DashboardLayout />,
+        element: <DashboardLayout />,
         children: [
             {
                 path: "myprofile",
-                element:<MyProfile />
+                element: <MyProfile />
             },
             {
                 path: "addpost",
@@ -61,7 +62,11 @@ const router = createBrowserRouter([
             },
             {
                 path: "myposts",
-                element:<MyPosts />
+                element: <MyPosts />
+            },
+            {
+                path: "makeadmin",
+                element: <MakeAdmin />
             }
         ]
     }
