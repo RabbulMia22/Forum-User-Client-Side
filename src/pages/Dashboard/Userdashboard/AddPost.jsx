@@ -125,7 +125,7 @@ function AddPost() {
   email: user.email,
   displayName: user.displayName,
   badge: userProfile?.badge || "Bronze Badge",
-  membership: userProfile?.membership || false,
+  membership: userProfile?.membership || 'Not a Member',
 };
 await axiosSecure.post('/users/profile', profileData);
       // Submit post
