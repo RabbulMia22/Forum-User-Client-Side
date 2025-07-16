@@ -6,17 +6,16 @@ import { useNavigate } from 'react-router-dom';
 
 function HomePage() {
     const axiosSecure = useAxiosSecure();
+    const { user } = useAuth();
+    const navigate = useNavigate();
 
     const [page, setPage] = useState(1);
     const [sortByPopularity, setSortByPopularity] = useState(false);
     const [openCommentBox, setOpenCommentBox] = useState(null);
     const [commentText, setCommentText] = useState({});
     const [commentCounts, setCommentCounts] = useState({});
-    const [postComments, setPostComments] = useState({});
-    const { user } = useAuth();
-    const navigate = useNavigate();
 
-    // Fetch posts (paginated or popular)
+    // Fetch posts
     const {
         data = { posts: [], totalCount: 0 },
         isLoading,
@@ -29,35 +28,33 @@ function HomePage() {
             const res = await axiosSecure.get(url);
             return sortByPopularity
                 ? { posts: res.data, totalCount: res.data.length }
-                : res.data;
+                : { posts: res.data.posts, totalCount: res.data.totalCount };
         },
         keepPreviousData: true,
     });
 
-    // Fetch comment counts grouped by postId
-    const { refetch: refetchCommentCounts } = useQuery({
+    // Fetch comment counts
+    useQuery({
         queryKey: ['commentsCount'],
         queryFn: async () => {
             const res = await axiosSecure.get('/comments/count');
-            console.log('Comment counts:', res.data); // Debugging line
-
             setCommentCounts(res.data);
             return res.data;
         },
         staleTime: 5 * 60 * 1000,
     });
 
-    const handleVote = async (postId, type, value = 1) => {
+    const handleVote = async (postId, type) => {
         try {
-            await axiosSecure.patch(`/posts/vote/${postId}`, { type, value });
+            await axiosSecure.patch(`/posts/vote/${postId}`, { type, value: 1 });
             refetchPosts();
         } catch (error) {
             console.error('Failed to vote:', error);
         }
     };
+
     const handleCommentSubmit = async (postId, postTitle, comment) => {
         if (!comment) return;
-
         try {
             await axiosSecure.post(`/comments/${postId}`, {
                 postId,
@@ -66,19 +63,16 @@ function HomePage() {
                 name: user.displayName,
                 comment,
             });
-
             setCommentText(prev => ({ ...prev, [postId]: '' }));
             setOpenCommentBox(null);
-            refetchCommentCounts(); // Refresh count from DB
+            setTimeout(() => refetchPosts(), 500); // Optional: Refresh comments count
         } catch (err) {
             console.error('Error submitting comment:', err);
         }
     };
 
-    if (isLoading)
-        return <p className="text-white text-center mt-10">Loading posts...</p>;
-    if (isError)
-        return <p className="text-red-500 text-center mt-10">Failed to load posts.</p>;
+    if (isLoading) return <p className="text-white text-center mt-10">Loading posts...</p>;
+    if (isError) return <p className="text-red-500 text-center mt-10">Failed to load posts.</p>;
 
     const totalPages = Math.ceil(data.totalCount / 5);
 
@@ -92,7 +86,6 @@ function HomePage() {
                     onClick={() => {
                         setSortByPopularity(false);
                         setPage(1);
-                        refetchPosts();
                     }}
                     className={`btn ${!sortByPopularity ? 'btn-primary' : 'btn-outline'}`}
                 >
@@ -102,7 +95,6 @@ function HomePage() {
                     onClick={() => {
                         setSortByPopularity(true);
                         setPage(1);
-                        refetchPosts();
                     }}
                     className={`btn ${sortByPopularity ? 'btn-primary' : 'btn-outline'}`}
                 >
@@ -112,8 +104,12 @@ function HomePage() {
 
             {/* Posts Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {data.posts.length === 0 && (
+                    <p className="text-center col-span-full text-gray-400">No posts found.</p>
+                )}
                 {data.posts.map(post => (
                     <div key={post._id} className="bg-base-200 p-5 rounded-lg shadow">
+                        {/* Author Info */}
                         <div className="flex items-center gap-3 mb-3">
                             <img
                                 src={post.authorImage}
@@ -128,38 +124,33 @@ function HomePage() {
                             </div>
                         </div>
 
+                        {/* Post Content */}
                         <h3 className="text-xl font-bold mb-2">{post.title}</h3>
                         <p className="mb-2">{post.description}</p>
 
                         <div className="flex justify-between items-center text-sm mt-3">
                             <span className="badge badge-info">{post.tag}</span>
-
                             <div className="flex items-center gap-3">
-                                <span className="text-sm font-medium">
+                                <span className="font-medium">
                                     Comments: {commentCounts[post._id] || 0}
                                 </span>
-
-
                                 <button
-                                    onClick={() => handleVote(post._id, 'upVote', 1)}
+                                    onClick={() => handleVote(post._id, 'upVote')}
                                     className="btn btn-xs btn-success"
                                 >
                                     👍 {post.upVote}
                                 </button>
-
                                 <button
-                                    onClick={() => handleVote(post._id, 'downVote', 1)}
+                                    onClick={() => handleVote(post._id, 'downVote')}
                                     className="btn btn-xs btn-error"
                                 >
                                     👎 {post.downVote}
                                 </button>
-
                             </div>
                         </div>
 
-                        {/* Comment Button + Box */}
-
-                        <div className="mt-4">
+                        {/* Comment & Details Buttons */}
+                        <div className="mt-4 flex gap-2">
                             <button
                                 onClick={() =>
                                     setOpenCommentBox(prev => (prev === post._id ? null : post._id))
@@ -174,42 +165,47 @@ function HomePage() {
                             >
                                 Details
                             </button>
-
-                            {openCommentBox === post._id && (
-                                <div className="mt-3 space-y-2">
-                                    <textarea
-                                        className="textarea textarea-bordered w-full text-black"
-                                        placeholder="Write your comment..."
-                                        rows={3}
-                                        value={commentText[post._id] || ''}
-                                        onChange={e =>
-                                            setCommentText(prev => ({
-                                                ...prev,
-                                                [post._id]: e.target.value,
-                                            }))
-                                        }
-                                    />
-                                    <button
-                                        onClick={() =>
-                                            handleCommentSubmit(post._id, post.title, commentText[post._id])
-                                        }
-                                        className="btn btn-sm btn-primary"
-                                    >
-                                        Submit Comment
-                                    </button>
-                                </div>
-                            )}
                         </div>
+
+                        {/* Comment Input */}
+                        {openCommentBox === post._id && (
+                            <div className="mt-3 space-y-2">
+                                <textarea
+                                    className="textarea textarea-bordered w-full text-black"
+                                    placeholder="Write your comment..."
+                                    rows={3}
+                                    value={commentText[post._id] || ''}
+                                    onChange={e =>
+                                        setCommentText(prev => ({
+                                            ...prev,
+                                            [post._id]: e.target.value,
+                                        }))
+                                    }
+                                />
+                                <button
+                                    onClick={() =>
+                                        handleCommentSubmit(
+                                            post._id,
+                                            post.title,
+                                            commentText[post._id]
+                                        )
+                                    }
+                                    className="btn btn-sm btn-primary"
+                                >
+                                    Submit Comment
+                                </button>
+                            </div>
+                        )}
                     </div>
                 ))}
             </div>
 
             {/* Pagination */}
-            {!sortByPopularity && (
+            {!sortByPopularity && totalPages > 1 && (
                 <div className="flex justify-center gap-2 mt-8">
                     <button
                         className="btn btn-outline"
-                        onClick={() => setPage(old => Math.max(old - 1, 1))}
+                        onClick={() => setPage(p => Math.max(p - 1, 1))}
                         disabled={page === 1}
                     >
                         Previous
@@ -219,7 +215,7 @@ function HomePage() {
                     </span>
                     <button
                         className="btn btn-outline"
-                        onClick={() => setPage(old => (old < totalPages ? old + 1 : old))}
+                        onClick={() => setPage(p => (p < totalPages ? p + 1 : p))}
                         disabled={page === totalPages}
                     >
                         Next

@@ -28,12 +28,12 @@ function PostDetails() {
 
     // Fetch the specific post
     const { data: post = {}, isLoading, isError, refetch } = useQuery({
-        queryKey: ['post', id],
-        queryFn: async () => {
-            const res = await axiosSecure.get(`/users/posts`);
-            return res.data.find((p) => p._id === id);
-        },
-    });
+  queryKey: ['post', id],
+  queryFn: async () => {
+    const res = await axiosSecure.get(`/posts/${id}`);  
+    return res.data;
+  },
+});
 
     const handleVote = async (type) => {
         try {
