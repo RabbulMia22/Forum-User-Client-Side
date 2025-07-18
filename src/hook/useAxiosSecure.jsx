@@ -6,6 +6,7 @@ import { auth } from '../firebase/firebaseConfig';
 
 const axiosSecure = axios.create({
   baseURL: `http://localhost:3000`,
+  withCredentials: true,
 });
 function useAxiosSecure() {
 
@@ -26,4 +27,4 @@ function useAxiosSecure() {
   return axiosSecure;
 }
 
-export default useAxiosSecure
+export default useAxiosSecure;

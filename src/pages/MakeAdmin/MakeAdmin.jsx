@@ -92,6 +92,7 @@ const MakeAdmin = () => {
                                 <th>Email</th>
                                 <th>Created At</th>
                                 <th>Role</th>
+                                <th>Subscription </th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -111,6 +112,9 @@ const MakeAdmin = () => {
                                         >
                                             {u.role || "user"}
                                         </span>
+                                    </td>
+                                    <td>
+                                        {u.membership}
                                     </td>
                                     <td>
                                         <button

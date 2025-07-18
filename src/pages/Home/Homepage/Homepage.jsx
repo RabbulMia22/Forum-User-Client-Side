@@ -109,7 +109,7 @@ function HomePage() {
     const totalPages = Math.ceil(data.totalCount / 5);
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-gray-900 to-gray-800 py-8 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen container mx-auto rounded-2xl bg-gradient-to-b from-gray-900 to-gray-800 py-8 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="text-center mb-12">

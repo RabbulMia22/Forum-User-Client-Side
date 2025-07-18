@@ -106,7 +106,7 @@ function DashboardLayout() {
               !roleLoading && role === 'admin' && (
                 <>
                   <li>
-                    <NavLink to="/dashboard/allusers" className={linkClasses}>
+                    <NavLink to="/dashboard/adminprofile" className={linkClasses}>
                       <CgProfile className="text-xl text-purple-400" />
                       <span className="text-lg">Admin Profile</span>
                     </NavLink>

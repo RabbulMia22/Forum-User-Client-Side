@@ -14,64 +14,70 @@ function Register() {
   const axiosSecure = useAxiosSecure();
   const navigate = useNavigate();
 
-  const onSubmit = async (data) => {
-    const { name, email, password } = data;
 
-    try {
-      // 1. Create Firebase user
-      await loginWithEmailAndPassword(email, password, name);
-
-      // 2. Upload image if available
-      let photoURL = "";
-      if (imageFile) {
-        const formData = new FormData();
-        formData.append("image", imageFile);
-
-        const res = await axiosSecure.post("/upload-image", formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
-
-        photoURL = res.data.imageUrl;
-      }
-
-      // 3. Update Firebase profile
-      await updateProfilePicture(name, photoURL);
-
-      // 4. Store user profile in DB
-      const userData = {
-        displayName: name,
-        email,
-        badge: "Bronze Badge",
-        membership: false,
-      };
-
-      await axiosSecure.post("/users/profile", userData);
-
-      Swal.fire("Success", "Account created successfully!", "success");
-      reset();
-      setPreview(null);
-      setImageFile(null);
-      navigate("/");
-    } catch (error) {
-      console.error("Register error:", error);
-      Swal.fire("Error", error.message || "Registration failed", "error");
-    }
-  };
-
-  const handleImageChange = (e) => {
+    const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
     setImageFile(file);
-
     const reader = new FileReader();
-    reader.onloadend = () => {
-      setPreview(reader.result);
-    };
+    reader.onloadend = () => setPreview(reader.result);
     reader.readAsDataURL(file);
   };
+
+ const onSubmit = async (data) => {
+  try {
+    // 1. Create user with email and password (you need a register function, I assume you have one)
+    const userCredential = await loginWithEmailAndPassword(data.email, data.password);
+    const user = userCredential.user;
+
+    let imageUrl = "";
+
+    // 2. Upload image to backend if any
+    if (imageFile) {
+      const formData = new FormData();
+      formData.append("image", imageFile);
+
+      const res = await axiosSecure.post("/upload-image", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      imageUrl = res.data.imageUrl;
+      console.log("Image uploaded successfully:", imageUrl);
+    }
+
+    // 3. Update user profile in Firebase/auth with name and photo
+    await updateProfilePicture(user, {
+      displayName: data.name,
+      photoURL: imageUrl,
+    });
+
+    // 4. Save user profile to your backend database
+    const userData = {
+      displayName: data.name,
+      email: data.email,
+      badge: "Bronze Badge",
+      membership: false,
+      imageUrl: imageUrl,
+    };
+
+    await axiosSecure.post("/users/profile", userData);
+
+    Swal.fire("Success!", "Profile created successfully", "success");
+
+    reset();
+    setImageFile(null);
+    setPreview(null);
+    navigate("/"); // navigate to home or login page after register
+  } catch (error) {
+    console.error("Error creating profile:", error);
+    Swal.fire("Error", error.message || "Failed to create profile", "error");
+  }
+};
+
+
+
 
   return (
     <div className="min-h-screen bg-gray-900 flex items-center justify-center px-4">

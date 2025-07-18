@@ -16,6 +16,7 @@ import UserRoute from "../privateRoutes/UserRoute";
 import AdminHome from "../pages/Dashboard/AdminHome";
 import Routers from "../privateRoutes/Routers";
 import DashboardHome from "../components/DashboardHome/DashboardHome";
+import AdminProfile from "../pages/Dashboard/Admindashboard/AdminProfile";
 
 
 
@@ -85,6 +86,12 @@ const router = createBrowserRouter([
                 path: "makeadmin",
                 element: <AdminRoute>
                     <MakeAdmin />
+                </AdminRoute>
+            },
+            {
+                path: "adminprofile",
+                element: <AdminRoute>
+                    <AdminProfile />
                 </AdminRoute>
             }
         ]
