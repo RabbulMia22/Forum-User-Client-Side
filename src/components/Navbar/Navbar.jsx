@@ -4,6 +4,7 @@ import { FaBell, FaBars } from 'react-icons/fa';
 import { NavLink } from 'react-router-dom';
 import Logo from '../logo/Logo';
 import useAuth from '../../hook/useAuth';
+import AnnouncementNotification from '../AnnouncementNotification/AnnouncementNotification';
 
 function Navbar() {
   const {user, logout} = useAuth();
@@ -58,9 +59,7 @@ function Navbar() {
 
             {/* Right section */}
             <div className="navbar-end flex items-center gap-3">
-              <button className="btn btn-ghost btn-circle">
-                <FaBell className="text-lg" />
-              </button>
+              <div> <AnnouncementNotification /> </div>
               <button className="btn btn-primary btn-sm">Join Us</button>
               <div className="avatar">
                 <div className="w-10 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">

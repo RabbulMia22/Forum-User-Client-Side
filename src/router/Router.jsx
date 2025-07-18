@@ -17,6 +17,9 @@ import AdminHome from "../pages/Dashboard/AdminHome";
 import Routers from "../privateRoutes/Routers";
 import DashboardHome from "../components/DashboardHome/DashboardHome";
 import AdminProfile from "../pages/Dashboard/Admindashboard/AdminProfile";
+import MakeAnnouncement from "../pages/Announcement/MakeAnnouncement";
+import AnnounceDetails from "../pages/AccounceDetails/AnnounceDetails";
+import AllAnnounce from "../pages/AllAnnounce/AllAnnounce";
 
 
 
@@ -34,11 +37,19 @@ const router = createBrowserRouter([
                 element: <PostDetails />
             },
             {
+                path: "announcement/:id",
+                element: <AnnounceDetails />
+            },
+            {
                 path: "membership",
                 element: <Routers>
                     <MembershipPage />
                 </Routers>
-            }
+            },
+             {
+                path: "allannouncement",
+                element: <AllAnnounce />
+            },
         ]
     },
     {
@@ -93,7 +104,14 @@ const router = createBrowserRouter([
                 element: <AdminRoute>
                     <AdminProfile />
                 </AdminRoute>
-            }
+            },
+             {
+                path: "announcement",
+                element: <AdminRoute>
+                    <MakeAnnouncement />
+                </AdminRoute>
+            },
+            
         ]
     }
 ]);
