@@ -20,6 +20,8 @@ import AdminProfile from "../pages/Dashboard/Admindashboard/AdminProfile";
 import MakeAnnouncement from "../pages/Announcement/MakeAnnouncement";
 import AnnounceDetails from "../pages/AccounceDetails/AnnounceDetails";
 import AllAnnounce from "../pages/AllAnnounce/AllAnnounce";
+import CommentsPage from "../components/CommentsPage/CommentsPage";
+import AdminReportsPage from "../pages/Dashboard/Admindashboard/AdminReportsPage";
 
 
 
@@ -49,6 +51,10 @@ const router = createBrowserRouter([
              {
                 path: "allannouncement",
                 element: <AllAnnounce />
+            },
+            {
+                path: "comment/:postId",
+                element: <CommentsPage />
             },
         ]
     },
@@ -109,6 +115,12 @@ const router = createBrowserRouter([
                 path: "announcement",
                 element: <AdminRoute>
                     <MakeAnnouncement />
+                </AdminRoute>
+            },
+            {
+                path: "reports",
+                element: <AdminRoute>
+                    <AdminReportsPage />
                 </AdminRoute>
             },
             

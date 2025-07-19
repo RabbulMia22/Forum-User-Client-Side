@@ -119,15 +119,10 @@ function DashboardLayout() {
                     </NavLink>
                   </li>
 
-                  <li>
-                    <NavLink to="/dashboard/manage-users" className={linkClasses}>
-                      <FaUsersCog className="text-xl text-purple-400" />
-                      <span className="text-lg">Manage Users</span>
-                    </NavLink>
-                  </li>
+                 
 
                   <li>
-                    <NavLink to="/dashboard/reported-comments" className={linkClasses}>
+                    <NavLink to="/dashboard/reports" className={linkClasses}>
                       <FaExclamationTriangle className="text-xl text-purple-400" />
                       <span className="text-lg">Reported Comments</span>
                     </NavLink>

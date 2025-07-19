@@ -222,9 +222,11 @@ function HomePage() {
                                     <div className="flex items-center gap-4">
                                         <div className="flex items-center gap-1 text-gray-400 hover:text-purple-300 transition-colors cursor-pointer">
                                             <FaRegComment className="text-sm" />
-                                            <span className="text-xs font-medium">
+                                            <button className="text-xs font-medium cursor-pointer"
+                                            onClick={() => navigate(`/comment/${post._id}`)}
+                                            >
                                                 Comments: {commentCounts[post._id.toString()] || 0}
-                                            </span>
+                                            </button>
                                         </div>
 
                                         <button
