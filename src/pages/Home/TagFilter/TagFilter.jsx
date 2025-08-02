@@ -1,25 +1,42 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import useAxiosSecure from '../../../hook/useAxiosSecure';
+import { RxCross2 } from "react-icons/rx";
+import useAuth from '../../../hook/useAuth';
+import { Link } from 'react-router-dom';
 
-const availableTags = ['Technology', 'Health', 'Education', 'Sports', 'Entertainment'];
+
 
 const TagFilter = () => {
+  const {user} = useAuth();
   const axiosSecure = useAxiosSecure();
   const [selectedTag, setSelectedTag] = useState(null);
 
-  const { data: posts = [], refetch, isLoading } = useQuery({
-    queryKey: ['tagPosts', selectedTag],
-    enabled: !!selectedTag,
+ 
+  const { data: availableTags = [],  } = useQuery({
+    queryKey: ['availableTags'],
     queryFn: async () => {
-      const res = await axiosSecure.get(`/posts/search?tag=${selectedTag}`);
+      const res = await axiosSecure.get(`/tags`);
       return res.data;
     },
   });
 
+   const { data: posts = [], refetch, isLoading } = useQuery({
+    queryKey: ['tagPosts', selectedTag],
+    enabled: !!selectedTag,
+    queryFn: async () => {
+      const res = await axiosSecure.get(`/posts/search?tag=${selectedTag.name}`);
+      return res.data;
+    },
+  });
+  
   const handleTagClick = (tag) => {
     setSelectedTag(tag);
     refetch();
+  };
+
+  const handleClearTag = () => {
+    setSelectedTag(null);
   };
 
   return (
@@ -39,15 +56,15 @@ const TagFilter = () => {
         <div className="flex flex-wrap justify-center gap-3 mb-12">
           {availableTags.map((tag) => (
             <button
-              key={tag}
+              key={tag._id}
               onClick={() => handleTagClick(tag)}
               className={`px-6 py-3 rounded-full font-semibold transition-all duration-500 transform hover:scale-105 ${
-                selectedTag === tag 
+                selectedTag?.name === tag.name
                   ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-xl shadow-blue-500/30'
                   : 'bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700 hover:border-cyan-400/50'
               }`}
             >
-              <span className="relative z-10">#{tag}</span>
+              <span className="relative z-10">#{tag.name}</span>
             </button>
           ))}
         </div>
@@ -60,8 +77,13 @@ const TagFilter = () => {
                 Posts tagged with
               </h3>
               <div className="relative">
-                <span className="px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-full text-lg font-bold z-10 relative">
-                  {selectedTag}
+                <span className="px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-full text-lg font-bold z-10 relative flex items-center gap-2">
+                  #{selectedTag.name}
+                  <RxCross2
+                    className="text-white hover:text-red-300 text-xl cursor-pointer"
+                    onClick={handleClearTag}
+                    title="Clear tag filter"
+                  />
                 </span>
                 <span className="absolute -inset-1 bg-blue-500/30 blur-md rounded-full z-0"></span>
               </div>
@@ -88,7 +110,7 @@ const TagFilter = () => {
                 </div>
                 <h4 className="text-xl font-semibold text-gray-300 mb-2">No posts found</h4>
                 <p className="text-gray-500 max-w-md mx-auto">
-                  We couldn't find any posts tagged with "{selectedTag}". Try another tag or check back later!
+                  We couldn't find any posts tagged with "{selectedTag.name}". Try another tag or check back later!
                 </p>
                 <button 
                   onClick={() => setSelectedTag(null)}
@@ -113,8 +135,8 @@ const TagFilter = () => {
                     <div className="flex items-center mb-4 z-10 relative">
                       {post.authorImage && (
                         <img 
-                          src={post.authorImage} 
-                          alt={post.authorName || 'Author'} 
+                          src={user?.photoURL} 
+                          alt={user?.displayName || 'Author'} 
                           className="w-10 h-10 rounded-full object-cover border-2 border-gray-700 mr-3"
                         />
                       )}
@@ -132,17 +154,27 @@ const TagFilter = () => {
                       <p className="text-gray-400 mb-5 line-clamp-3">
                         {post.description?.slice(0, 150)}...
                       </p>
-                      
+                        <div className="w-[500px] h-[300px]l mx-auto p-2 bg-gray-900 rounded-lg shadow-lg">
+                                    <div className="overflow-hidden rounded-lg border border-gray-800">
+                                        <img
+                                            src={post.authorImage}
+                                            alt="Post"
+                                            className="w-full h-auto object-cover hover:scale-105 transition-transform duration-300 ease-in-out"
+                                        />
+                                    </div>
+                                </div>
                       <div className="flex justify-between items-center">
                         <span className="px-3 py-1 bg-gray-700/50 text-cyan-400 text-xs font-semibold rounded-full border border-gray-600">
                           #{post.tag}
                         </span>
-                        <button className="flex items-center text-sm text-cyan-400 hover:text-cyan-300 font-medium transition-colors duration-300">
+                        <Link to={`/post/${post._id}`}>
+                        <button className="flex items-center text-sm text-cyan-400 hover:text-cyan-300 font-medium transition-colors duration-300 cursor-pointer">
                           Read more
                           <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                           </svg>
                         </button>
+                        </Link>
                       </div>
                     </div>
                   </div>

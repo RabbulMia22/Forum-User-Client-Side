@@ -1,7 +1,7 @@
 // Navbar.jsx
 import React from 'react';
 import { FaBell, FaBars } from 'react-icons/fa';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import Logo from '../logo/Logo';
 import useAuth from '../../hook/useAuth';
 import AnnouncementNotification from '../AnnouncementNotification/AnnouncementNotification';
@@ -10,6 +10,7 @@ import { useQueryClient } from '@tanstack/react-query';
 function Navbar() {
   const {user, logout} = useAuth();
   const queryClient = useQueryClient();
+  
 
 
   const handleLogout = () => {
@@ -62,10 +63,10 @@ function Navbar() {
             {/* Right section */}
             <div className="navbar-end flex items-center gap-3">
               <div> <AnnouncementNotification /> </div>
-              <button className="btn btn-primary btn-sm">Join Us</button>
+             <Link to="/login"> <button className="btn btn-primary btn-sm">Join Us</button></Link>
               <div className="avatar">
                 <div className="w-10 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
-                  <img src="https://i.pravatar.cc/100" alt="Profile" />
+                  <img src={user?.photoURL } alt="Profile" />
                 </div>
               </div>
             </div>

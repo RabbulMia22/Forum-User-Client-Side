@@ -12,23 +12,20 @@ import {
   TableRow, 
   Paper 
 } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import useAxiosSecure from '../../hook/useAxiosSecure';
 
 const Footer = () => {
-  // Sample user data
-  const users = [
-    { id: 1, name: 'John Doe', email: 'john@example.com', role: 'Admin' },
-    { id: 2, name: 'Jane Smith', email: 'jane@example.com', role: 'User' },
-    { id: 3, name: 'Bob Johnson', email: 'bob@example.com', role: 'User' },
-    { id: 4, name: 'Alice Williams', email: 'alice@example.com', role: 'Manager' },
-    { id: 5, name: 'Charlie Brown', email: 'charlie@example.com', role: 'User' },
-    { id: 6, name: 'Eve Davis', email: 'eve@example.com', role: 'Admin' },
-    { id: 7, name: 'Frank Wilson', email: 'frank@example.com', role: 'User' },
-    { id: 8, name: 'Grace Taylor', email: 'grace@example.com', role: 'Manager' },
-    { id: 9, name: 'Henry Martinez', email: 'henry@example.com', role: 'User' },
-    { id: 10, name: 'Ivy Anderson', email: 'ivy@example.com', role: 'User' },
-    { id: 11, name: 'Jack Thomas', email: 'jack@example.com', role: 'Admin' },
-    { id: 12, name: 'Karen Jackson', email: 'karen@example.com', role: 'User' },
-  ];
+  const axiosSecure = useAxiosSecure();
+  const {data: users = []} = useQuery({
+    queryKey: ['users'],
+    queryFn: async () => {
+      const res = await axiosSecure.get(`/allusers`);
+      return res.data;
+    },
+  });
+  console.log('Users:', users);
+  
 
   const [page, setPage] = useState(1);
   const perPage = 3;  
@@ -42,6 +39,8 @@ const Footer = () => {
   const startIndex = (page - 1) * perPage;
   const endIndex = startIndex + perPage;
   const currentUsers = users.slice(startIndex, endIndex);
+  console.log('Current Users:', currentUsers);
+  
 
   const start = total === 0 ? 0 : startIndex + 1;
   const end = Math.min(endIndex, total);
@@ -63,7 +62,7 @@ const Footer = () => {
               currentUsers.map(user => (
                 <TableRow key={user.id} sx={{ '&:hover': { backgroundColor:  'rgba(255, 255, 255, 0.5)' } }}>
                   <TableCell sx={{ color: '#ddd' }}>{user.id}</TableCell>
-                  <TableCell sx={{ color: '#ddd' }}>{user.name}</TableCell>
+                  <TableCell sx={{ color: '#ddd' }}>{user.displayName}</TableCell>
                   <TableCell sx={{ color: '#ddd' }}>{user.email}</TableCell>
                   <TableCell sx={{ color: '#ddd' }}>{user.role}</TableCell>
                 </TableRow>
