@@ -5,6 +5,7 @@ import useAuth from "../../hook/useAuth";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { useQueryClient } from '@tanstack/react-query';
 
 const CheckoutForm = () => {
   const stripe = useStripe();
@@ -13,6 +14,7 @@ const CheckoutForm = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { handleSubmit } = useForm();
+  const queryClient = useQueryClient();
 
   const [processing, setProcessing] = useState(false);
 
@@ -76,9 +78,11 @@ const CheckoutForm = () => {
 
       if (confirmResult.paymentIntent.status === "succeeded") {
         // 3. Update user membership status
-        await axiosSecure.patch(`/users/membership?email=${user.email}`, {
-          badge: "Gold Badge",
-        });
+       await axiosSecure.patch(`/users/membership?email=${user.email}`, {
+      badge: "Gold Badge",
+      membership: "Gold Membership",
+    });
+     queryClient.invalidateQueries(['userProfile', user.email]);
 
         Swal.fire({
           icon: "success",

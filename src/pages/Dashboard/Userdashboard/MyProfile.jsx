@@ -31,7 +31,7 @@ const MyProfile = () => {
           return {
             displayName: user.displayName,
             email: user.email,
-            badge: "Bronze Badge",
+           
             membership: false,
           };
         }

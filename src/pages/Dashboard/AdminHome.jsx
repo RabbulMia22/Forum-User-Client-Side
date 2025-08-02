@@ -1,8 +1,39 @@
+
 import React from "react";
 import { FaUsers, FaClipboardList, FaBullhorn, FaChartLine, FaCog, FaBell } from "react-icons/fa";
 import { MdSecurity, MdDashboard } from "react-icons/md";
+import useAxiosSecure from "../../hook/useAxiosSecure";
+import { useQuery } from "@tanstack/react-query";
+import useRole from "../../hook/useRole";
+import { useState } from "react";
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
 
 function AdminHome() {
+  const axiosSecure = useAxiosSecure();
+  const { role, roleLoading } = useRole();
+  const [seeUser, setSeeUser] = useState([]);
+  const { data: user = [], isLoading } = useQuery({
+    queryKey: ['allusers'],
+    queryFn: async () => {
+      const res = await axiosSecure.get('/allusers');
+      return res.data;
+    }
+  });
+  useEffect(() => {
+    if (user && role) {
+      const filteredUsers = user.filter(u => u.role === "user");
+      setSeeUser(filteredUsers);
+    }
+  }, [user, role]);
+  console.log("user:", seeUser.length);
+
+
+  if (isLoading) {
+    return <div className="flex justify-center items-center min-h-screen">Loading...</div>;
+  }
+
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-violet-800 text-white p-6">
       <div className="max-w-6xl mx-auto space-y-8">
@@ -27,38 +58,41 @@ function AdminHome() {
 
         {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatCard title="Total Users" value="1,248" change="+12%" icon={<FaUsers />} />
+         <Link to="/dashboard/allusers"><StatCard title="TotalUsers" value={seeUser.length} change="+12%" icon={<FaUsers />} /></Link>
           <StatCard title="New Posts" value="342" change="+5%" icon={<FaClipboardList />} />
           <StatCard title="Active Today" value="892" change="+8%" icon={<FaChartLine />} />
-          <StatCard title="Reports" value="23" change="-3%" icon={<MdSecurity />} />
+          <Link to="/dashboard/reports">
+           <StatCard title="Reports" value="23" change="-3%" icon={<MdSecurity />} />
+          </Link>
+          
         </div>
 
         {/* Main Dashboard cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Users */}
-          <DashboardCard 
+          <DashboardCard
             icon={<FaUsers className="text-4xl" />}
             title="User Management"
             description="Manage all user accounts and permissions"
-            buttonText="View Users"
+            buttonText={<Link to="/dashboard/allusers">View Users</Link>}
             gradient="from-indigo-500 to-purple-600"
           />
-          
+
           {/* Posts */}
-          <DashboardCard 
+          <DashboardCard
             icon={<FaClipboardList className="text-4xl" />}
             title="Content Moderation"
             description="Review and manage forum posts"
             buttonText="Moderate"
             gradient="from-rose-500 to-pink-600"
           />
-          
+
           {/* Announcements */}
-          <DashboardCard 
+          <DashboardCard
             icon={<FaBullhorn className="text-4xl" />}
             title="Announcements"
             description="Create platform-wide announcements"
-            buttonText="Create New"
+            buttonText={<Link to="/dashboard/announcement">Create News</Link>}
             gradient="from-amber-500 to-orange-600"
           />
         </div>
@@ -78,7 +112,7 @@ function AdminHome() {
               <ActivityItem time="1 hour ago" action="New user 'alice123' registered" />
             </div>
           </div>
-          
+
           <div className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 p-6 rounded-2xl border border-gray-700/50 backdrop-blur-sm">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold flex items-center gap-2">

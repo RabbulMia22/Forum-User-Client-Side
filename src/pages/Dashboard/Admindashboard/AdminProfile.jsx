@@ -3,6 +3,8 @@ import useAuth from '../../../hook/useAuth';
 import useRole from '../../../hook/useRole';
 import { useQuery } from '@tanstack/react-query';
 import useAxiosSecure from '../../../hook/useAxiosSecure';
+import PieChartComponent from '../../../components/PieChartComponent/PieChartComponent';
+import AddTagForm from '../../../components/AddTagForm/AddTagForm';
 
 const AdminProfile = () => {
   const axiosSecure = useAxiosSecure();
@@ -41,7 +43,8 @@ const AdminProfile = () => {
   }
 
   return (
-    <div className=" text-white p-8">
+   <div>
+     <div className=" text-white p-8">
       <div className="max-w-4xl mx-auto bg-gray-900 rounded-xl shadow-2xl overflow-hidden">
         {/* Header with gradient */}
         <div className="bg-gradient-to-r from-purple-900 via-pink-700 to-red-900 p-6">
@@ -107,6 +110,13 @@ const AdminProfile = () => {
         </div>
       </div>
     </div>
+    <div>
+      <AddTagForm />
+    </div>
+    <div className='mt-8'>
+      <PieChartComponent />
+    </div>
+   </div>
   );
 };
 

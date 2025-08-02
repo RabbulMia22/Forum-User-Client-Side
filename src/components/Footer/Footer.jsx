@@ -31,7 +31,7 @@ const Footer = () => {
   ];
 
   const [page, setPage] = useState(1);
-  const perPage = 3;  // Show 3 users per page now
+  const perPage = 3;  
   const total = users.length;
   const totalPages = Math.ceil(total / perPage);
 
@@ -47,8 +47,8 @@ const Footer = () => {
   const end = Math.min(endIndex, total);
 
   return (
-    <Box sx={{ width: '100%', p: 2, backgroundColor: '#242526', minHeight: '10vh' }}>
-      <TableContainer component={Paper} sx={{ mb: 3, backgroundColor: '#1e1e1e' }}>
+    <Box sx={{ width: '100%', p: 2, backgroundColor: 'linear-gradient(135deg, #222831 0%, #393e46 100%)', minHeight: '10vh' }}>
+      <TableContainer component={Paper} sx={{ mb: 3, backgroundColor: '#343a40' }}>
         <Table sx={{ minWidth: 650 }} aria-label="user table">
           <TableHead>
             <TableRow>
@@ -61,7 +61,7 @@ const Footer = () => {
           <TableBody>
             {currentUsers.length > 0 ? (
               currentUsers.map(user => (
-                <TableRow key={user.id} sx={{ '&:hover': { backgroundColor: '#242526' } }}>
+                <TableRow key={user.id} sx={{ '&:hover': { backgroundColor:  'rgba(255, 255, 255, 0.5)' } }}>
                   <TableCell sx={{ color: '#ddd' }}>{user.id}</TableCell>
                   <TableCell sx={{ color: '#ddd' }}>{user.name}</TableCell>
                   <TableCell sx={{ color: '#ddd' }}>{user.email}</TableCell>

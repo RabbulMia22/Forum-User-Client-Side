@@ -33,14 +33,7 @@ function AnnounceDetails() {
   return (
     <div className="min-h-screen bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        {/* Back button */}
-        <Link 
-          to="/announcements" 
-          className="flex items-center text-blue-400 hover:text-blue-300 mb-6 transition-colors"
-        >
-          <MdArrowBack className="mr-2" />
-          Back to announcements
-        </Link>
+       
 
         {/* Announcement Card */}
         <div className="bg-gray-800 rounded-xl shadow-xl overflow-hidden border border-gray-700">

@@ -19,20 +19,28 @@ const SocialLogin = () => {
       const result = await googleLogin();
       const user = result.user;
 
-      // Save to DB (if not exists)
-      await axiosSecure.post('/users/profile', {
-        displayName: user.displayName,
-        email: user.email,
-        badge: 'Bronze Badge',
-        membership: false,
-      });
+      const { data: existingUser } = await axiosSecure.get(`/users/profile?email=${user.email}`);
+
+      if (!existingUser) {
+        await axiosSecure.post('/users/profile', {
+          displayName: user.displayName,
+          email: user.email,
+          badge: 'Bronze Badge',
+          membership: false,
+          imageUrl: user.photoURL,
+        });
+      }
 
       Swal.fire('Success', 'Logged in with Google!', 'success');
       navigate(from, { replace: true });
+
     } catch (error) {
       Swal.fire('Error', error.message, 'error');
     }
   };
+
+
+
 
   return (
     <div className="mt-6 text-center">

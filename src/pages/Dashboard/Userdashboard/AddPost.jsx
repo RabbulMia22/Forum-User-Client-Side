@@ -7,13 +7,6 @@ import useAuth from '../../../hook/useAuth';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
-const tagOptions = [
-  { value: 'Technology', label: 'Technology' },
-  { value: 'Health', label: 'Health' },
-  { value: 'Education', label: 'Education' },
-  { value: 'Sports', label: 'Sports' },
-  { value: 'Entertainment', label: 'Entertainment' },
-];
 
 function AddPost() {
   const { register, handleSubmit, control, reset, formState: { errors } } = useForm();
@@ -23,6 +16,7 @@ function AddPost() {
   const [uploading, setUploading] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  
 
   // Fetch user profile from backend
   const { data: userProfile, isLoading: profileLoading, isError: profileError } = useQuery({
@@ -43,6 +37,16 @@ function AddPost() {
     },
     enabled: !!user?.email,
   });
+  console.log('userProfile:', userProfile?.badge);
+  
+
+  const { data: alltags = [] } = useQuery({
+    queryKey: ['tags'],
+    queryFn: async () => {
+      const res = await axiosSecure.get('/tags');
+      return res.data;
+    },
+  });;
 
   // Fetch user's post count and badge (fallback to profile badge)
   const { data: userPostStatus = {}, isLoading: statusLoading, isError: statusError } = useQuery({
@@ -75,6 +79,8 @@ function AddPost() {
 
   // Use badge from post status query, or fallback to userProfile badge, or default to Bronze
   const badge = userProfile?.badge || userPostStatus.badge || 'Bronze Badge';
+  console.log('Badge:', badge);
+  
   const count = Number(userPostStatus.count) || 0;
 
   // Determine if user can post
@@ -242,20 +248,17 @@ function AddPost() {
         </div>
 
         <div>
-          <label className="block mb-1 font-semibold">Tag</label>
-          <Controller
-            name="tag"
-            control={control}
-            rules={{ required: 'Tag is required' }}
-            render={({ field }) => (
-              <Select
-                {...field}
-                options={tagOptions}
-                placeholder="Select a tag"
-                className="text-black"
-              />
-            )}
-          />
+          <label className="block text-sm font-medium text-white mb-2">
+            Select Tag
+          </label>
+          <select className="w-full px-4 py-2 rounded bg-gray-900 text-white border border-gray-700 focus:outline-none">
+            <option disabled selected>Select a tag</option>
+            {alltags.map((tag) => (
+              <option key={tag._id} value={tag.name}>
+                {tag.name}
+              </option>
+            ))}
+          </select>
           {errors.tag && <p className="text-red-500 text-sm">{errors.tag.message}</p>}
         </div>
 

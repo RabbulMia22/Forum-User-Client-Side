@@ -1,7 +1,7 @@
 import React from 'react'
 import useAuth from '../hook/useAuth';
 import useRole from '../hook/useRole';
-import { useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 
 function UserRoute({children}) {
  const { user, loading } = useAuth();
@@ -16,7 +16,7 @@ function UserRoute({children}) {
     );
   }
     if (!user || role !== 'user') {
-        return <Navigate to="/forbidden" state={{ from: location }} replace />;
+        return <Navigate to="/login" state={{ from: location }} replace />;
     }
 
   return children;

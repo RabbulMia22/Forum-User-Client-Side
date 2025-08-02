@@ -13,7 +13,6 @@ import MembershipPage from "../pages/Payments/MembershipPage";
 import MakeAdmin from "../pages/MakeAdmin/MakeAdmin";
 import AdminRoute from "../privateRoutes/AdminRoute";
 import UserRoute from "../privateRoutes/UserRoute";
-import AdminHome from "../pages/Dashboard/AdminHome";
 import Routers from "../privateRoutes/Routers";
 import DashboardHome from "../components/DashboardHome/DashboardHome";
 import AdminProfile from "../pages/Dashboard/Admindashboard/AdminProfile";
@@ -22,6 +21,7 @@ import AnnounceDetails from "../pages/AccounceDetails/AnnounceDetails";
 import AllAnnounce from "../pages/AllAnnounce/AllAnnounce";
 import CommentsPage from "../components/CommentsPage/CommentsPage";
 import AdminReportsPage from "../pages/Dashboard/Admindashboard/AdminReportsPage";
+import AllUser from "../pages/Dashboard/Admindashboard/AllUser";
 
 
 
@@ -121,6 +121,12 @@ const router = createBrowserRouter([
                 path: "reports",
                 element: <AdminRoute>
                     <AdminReportsPage />
+                </AdminRoute>
+            },
+            {
+                path: "allusers",
+                element: <AdminRoute>
+                    <AllUser />
                 </AdminRoute>
             },
             

@@ -5,16 +5,18 @@ import { NavLink } from 'react-router-dom';
 import Logo from '../logo/Logo';
 import useAuth from '../../hook/useAuth';
 import AnnouncementNotification from '../AnnouncementNotification/AnnouncementNotification';
+import { useQueryClient } from '@tanstack/react-query';
 
 function Navbar() {
   const {user, logout} = useAuth();
+  const queryClient = useQueryClient();
 
-  
 
   const handleLogout = () => {
     logout()
       .then(() => {
         console.log("User logged out successfully");
+        queryClient.clear();
       })
       .catch((error) => {
         console.error("Error logging out:", error);

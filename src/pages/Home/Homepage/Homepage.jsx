@@ -12,6 +12,8 @@ function HomePage() {
     const { user } = useAuth();
     const navigate = useNavigate();
 
+
+
     const [page, setPage] = useState(1);
     const [sortByPopularity, setSortByPopularity] = useState(false);
     const [openCommentBox, setOpenCommentBox] = useState(null);
@@ -168,11 +170,12 @@ function HomePage() {
                             <div className="p-6">
                                 {/* Author Info */}
                                 <div className="flex items-center gap-4 mb-4">
+
                                     <div className="flex-shrink-0">
-                                        {post.authorImage ? (
+                                        {user ? (
                                             <img
-                                                src={post.authorImage}
-                                                alt={post.authorName}
+                                                src={user?.photoURL}
+                                                alt={user.displayName}
                                                 className="h-10 w-10 rounded-full object-cover"
                                             />
                                         ) : (
@@ -212,7 +215,15 @@ function HomePage() {
                                         {post.description}
                                     </p>
                                 </div>
-
+                                <div className="w-[500px] h-[300px]l mx-auto p-2 bg-gray-900 rounded-lg shadow-lg">
+                                    <div className="overflow-hidden rounded-lg border border-gray-800">
+                                        <img
+                                            src={post.authorImage}
+                                            alt="Post"
+                                            className="w-full h-auto object-cover hover:scale-105 transition-transform duration-300 ease-in-out"
+                                        />
+                                    </div>
+                                </div>
                                 {/* Tags and Stats */}
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <span className="px-3 py-1 rounded-full text-xs font-medium bg-purple-900/50 text-purple-300">
@@ -223,7 +234,7 @@ function HomePage() {
                                         <div className="flex items-center gap-1 text-gray-400 hover:text-purple-300 transition-colors cursor-pointer">
                                             <FaRegComment className="text-sm" />
                                             <button className="text-xs font-medium cursor-pointer"
-                                            onClick={() => navigate(`/comment/${post._id}`)}
+                                                onClick={() => navigate(`/comment/${post._id}`)}
                                             >
                                                 Comments: {commentCounts[post._id.toString()] || 0}
                                             </button>
