@@ -17,13 +17,13 @@ import useAxiosSecure from '../../hook/useAxiosSecure';
 
 const Footer = () => {
   const axiosSecure = useAxiosSecure();
-  const {data: users = []} = useQuery({
-    queryKey: ['users'],
-    queryFn: async () => {
-      const res = await axiosSecure.get(`/allusers`);
-      return res.data;
-    },
-  });
+  const { data: users = [] } = useQuery({
+  queryKey: ['users'],
+  queryFn: async () => {
+    const res = await axiosSecure.get(`/allusers`);
+    return Array.isArray(res.data) ? res.data : [];
+  },
+});
   console.log('Users:', users);
   
 

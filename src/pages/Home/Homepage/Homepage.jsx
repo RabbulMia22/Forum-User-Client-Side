@@ -31,13 +31,33 @@ function HomePage() {
         queryFn: async () => {
             const url = sortByPopularity ? '/posts/popular' : `/posts?page=${page}`;
             const res = await axiosSecure.get(url);
-            return sortByPopularity
-                ? { posts: res.data, totalCount: res.data.length }
-                : { posts: res.data.posts, totalCount: res.data.totalCount };
+
+            const posts = Array.isArray(res.data?.posts)
+                ? res.data.posts
+                : Array.isArray(res.data)
+                    ? res.data
+                    : [];
+
+            return {
+                posts,
+                totalCount: res.data.totalCount || posts.length,
+            };
         },
         keepPreviousData: true,
     });
+    const email = user?.email || '';
 
+
+
+    const { data: authorProfile } = useQuery({
+        queryKey: ['authorProfile', email], // include email as key to refetch when it changes
+        queryFn: async () => {
+            if (!email) return null; // prevent calling without email
+            const res = await axiosSecure.get(`/users/profile?email=${encodeURIComponent(email)}`);
+            return res.data; // will be an object, not an array
+        },
+        staleTime: 5 * 60 * 1000,
+    });
     // Fetch comment counts
     useQuery({
         queryKey: ['commentsCount'],
@@ -108,7 +128,8 @@ function HomePage() {
         </div>
     );
 
-    const totalPages = Math.ceil(data.totalCount / 5);
+    const totalPages = Math.ceil(data.totalCount / 6);
+
 
     return (
         <div className="min-h-screen container mx-auto rounded-2xl bg-gradient-to-b from-gray-900 to-gray-800 py-8 px-4 sm:px-6 lg:px-8">
@@ -162,7 +183,7 @@ function HomePage() {
                             </div>
                         </div>
                     )}
-                    {data.posts.map(post => (
+                    {Array.isArray(data.posts) && data.posts.map(post => (
                         <div
                             key={post._id}
                             className="bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-700/50 hover:border-purple-500/30 transition-all hover:shadow-lg hover:shadow-purple-500/10"
@@ -172,10 +193,10 @@ function HomePage() {
                                 <div className="flex items-center gap-4 mb-4">
 
                                     <div className="flex-shrink-0">
-                                        {user ? (
+                                        {authorProfile?.imageUrl ? (
                                             <img
-                                                src={user?.photoURL}
-                                                alt={user.displayName}
+                                                src={authorProfile.imageUrl}
+                                                alt={authorProfile.name || "User"}
                                                 className="h-10 w-10 rounded-full object-cover"
                                             />
                                         ) : (
@@ -220,7 +241,7 @@ function HomePage() {
                                         <img
                                             src={post.authorImage}
                                             alt="Post"
-                                            className="w-full h-auto object-cover hover:scale-105 transition-transform duration-300 ease-in-out"
+                                            className="w-[500px] h-[300px] object-cover hover:scale-105 transition-transform duration-300 ease-in-out"
                                         />
                                     </div>
                                 </div>

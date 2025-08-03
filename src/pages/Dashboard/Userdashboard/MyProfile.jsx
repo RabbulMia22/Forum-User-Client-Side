@@ -111,7 +111,7 @@ const MyProfile = () => {
           </div>
         ) : (
           <div className="grid gap-5">
-            {posts.map((post) => (
+            {Array.isArray(posts) && posts.map((post) => (
               <div
                 key={post._id}
                 className="bg-gray-800/70 hover:bg-gray-800/90 p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-700 backdrop-blur-sm group"

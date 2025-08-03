@@ -63,8 +63,8 @@ function CommentsSection({ postId, postTitle, onCommentSubmitted }) {
 
       {comments.length > 0 && (
         <div className="mt-4 border-t pt-2 space-y-2">
-          {comments.map((c, i) => (
-            <div key={i} className="bg-gray-800 p-2 rounded text-sm">
+          {comments.map((c, index) => (
+            <div key={index} className="bg-gray-800 p-2 rounded text-sm">
               <p className="font-semibold text-blue-300">{c.userEmail}</p>
               <p className="text-white">{c.comment}</p>
               <p className="text-xs text-gray-400">

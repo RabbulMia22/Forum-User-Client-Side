@@ -13,13 +13,19 @@ const TagFilter = () => {
   const [selectedTag, setSelectedTag] = useState(null);
 
  
-  const { data: availableTags = [],  } = useQuery({
-    queryKey: ['availableTags'],
-    queryFn: async () => {
-      const res = await axiosSecure.get(`/tags`);
-      return res.data;
-    },
-  });
+  const { data } = useQuery({
+  queryKey: ['availableTags'],
+  queryFn: async () => {
+    const res = await axiosSecure.get(`/tags`);
+    console.log('Raw /tags response:', res.data);
+    const tags = res.data?.tags ?? res.data ?? [];
+    return Array.isArray(tags) ? tags : [];
+  },
+});
+
+  const availableTags = Array.isArray(data) ? data : [];
+  console.log('Available Tags:', availableTags);
+
 
    const { data: posts = [], refetch, isLoading } = useQuery({
     queryKey: ['tagPosts', selectedTag],
@@ -54,7 +60,7 @@ const TagFilter = () => {
         
         {/* Tags Cloud */}
         <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {availableTags.map((tag) => (
+          {Array.isArray(availableTags) && availableTags.map((tag) => (
             <button
               key={tag._id}
               onClick={() => handleTagClick(tag)}

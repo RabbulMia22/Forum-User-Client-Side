@@ -18,10 +18,8 @@ const SocialLogin = () => {
     try {
       const result = await googleLogin();
       const user = result.user;
+      console.log('Google login result:', user);
 
-      const { data: existingUser } = await axiosSecure.get(`/users/profile?email=${user.email}`);
-
-      if (!existingUser) {
         await axiosSecure.post('/users/profile', {
           displayName: user.displayName,
           email: user.email,
@@ -29,7 +27,11 @@ const SocialLogin = () => {
           membership: false,
           imageUrl: user.photoURL,
         });
-      }
+
+        await axiosSecure.post('/users/profile-image', {
+          email: user.email,
+          imageUrl: user.photoURL,
+        });
 
       Swal.fire('Success', 'Logged in with Google!', 'success');
       navigate(from, { replace: true });

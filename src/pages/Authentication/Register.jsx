@@ -29,6 +29,7 @@ function Register() {
       // 1. Create user with email and password (you need a register function, I assume you have one)
       const userCredential = await loginWithEmailAndPassword(data.email, data.password);
       const user = userCredential.user;
+      console.log("User registered successfully:", data.email);
 
       let imageUrl = "";
 
@@ -53,10 +54,7 @@ function Register() {
         photoURL: imageUrl,
       });
 
-      // 4. Save user profile to your backend database
-      const existingProfile = await axiosSecure.get(`/users/profile?email=${data.email}`);
-
-      if (!existingProfile?.data) {
+     
         // 2. Only create profile if not exists
         const userData = {
           displayName: data.name,
@@ -67,7 +65,7 @@ function Register() {
         };
 
         await axiosSecure.post("/users/profile", userData);
-      }
+    
 
       Swal.fire("Success!", "Profile created successfully", "success");
 

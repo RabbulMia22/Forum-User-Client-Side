@@ -102,7 +102,7 @@ function MyPosts() {
         </div>
       ) : (
         <div className="space-y-4">
-          {posts.map((post) => (
+          {Array.isArray(posts) && posts.map((post) => (
             <div key={post._id} className="bg-gray-800/70 hover:bg-gray-800/90 border border-gray-700 rounded-xl p-5 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex-1">

@@ -38,7 +38,6 @@ const CommentsPage = () => {
         email: comment.email,
         feedback: selectedFeedback[comment._id],
         comment: comment.text,
-        email: comment.email,
         postId,
       });
 

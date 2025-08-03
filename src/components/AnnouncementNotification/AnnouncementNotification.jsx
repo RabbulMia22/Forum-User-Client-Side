@@ -8,13 +8,14 @@ const AnnouncementNotification = () => {
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
 
-  const { data: announcements = [], isLoading } = useQuery({
-    queryKey: ['announcements'],
-    queryFn: async () => {
-      const res = await axiosSecure.get('/announcements');
-      return res.data;
-    },
-  });
+ const { data: announcements = [], isLoading } = useQuery({
+  queryKey: ['announcements'],
+  queryFn: async () => {
+    const res = await axiosSecure.get('/announcements');
+    return res.data;
+  },
+  select: (data) => Array.isArray(data.data) ? data.data : [],
+});
 
   const unread = announcements.filter((a) => !a.read);
   const read = announcements.filter((a) => a.read);

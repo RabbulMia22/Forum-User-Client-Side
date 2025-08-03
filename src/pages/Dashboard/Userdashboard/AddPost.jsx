@@ -16,7 +16,7 @@ function AddPost() {
   const [uploading, setUploading] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  
+
 
   // Fetch user profile from backend
   const { data: userProfile, isLoading: profileLoading, isError: profileError } = useQuery({
@@ -38,7 +38,7 @@ function AddPost() {
     enabled: !!user?.email,
   });
   console.log('userProfile:', userProfile?.badge);
-  
+
 
   const { data: alltags = [] } = useQuery({
     queryKey: ['tags'],
@@ -80,7 +80,7 @@ function AddPost() {
   // Use badge from post status query, or fallback to userProfile badge, or default to Bronze
   const badge = userProfile?.badge || userPostStatus.badge || 'Bronze Badge';
   console.log('Badge:', badge);
-  
+
   const count = Number(userPostStatus.count) || 0;
 
   // Determine if user can post
@@ -120,7 +120,7 @@ function AddPost() {
       const postData = {
         ...data,
         authorImage: imageUrl,
-        tag: data.tag?.value,
+        tag: data.tag,
         authorEmail: user.email,
         authorName: user.displayName,
         upVote: 0,
@@ -251,9 +251,13 @@ function AddPost() {
           <label className="block text-sm font-medium text-white mb-2">
             Select Tag
           </label>
-          <select className="w-full px-4 py-2 rounded bg-gray-900 text-white border border-gray-700 focus:outline-none">
-            <option disabled selected>Select a tag</option>
-            {alltags.map((tag) => (
+          <select
+            {...register("tag", { required: "Tag is required" })}
+            name="tag"
+            className="w-full px-4 py-2 rounded bg-gray-900 text-white border border-gray-700 focus:outline-none"
+          >
+            <option disabled selected value="">Select a tag</option>
+            {Array.isArray(alltags) && alltags.map((tag) => (
               <option key={tag._id} value={tag.name}>
                 {tag.name}
               </option>
